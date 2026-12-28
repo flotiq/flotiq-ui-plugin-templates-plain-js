@@ -1,4 +1,4 @@
-name: Build & Deploy to Minio
+name: Build
 
 permissions:
     contents: write
@@ -24,35 +24,11 @@ jobs:
         [ -z $MANIFEST ] && cp plugin-manifest $BUILDFOLDER
         MANIFEST="$BUILDFOLDER/plugin-manifest.json"
         VERSION=$(jq '.version' $MANIFEST -r)
-        URL=$(jq '.url' $MANIFEST -r)
         echo "version=$VERSION"
         mkdir -p output
         tar -C $BUILDFOLDER -czf output/$VERSION.tar.gz .
         ls -la output
         echo "version=$VERSION" >> $GITHUB_ENV
-        REPO_NAME="$(basename $GITHUB_REPOSITORY)"
-        echo "REPO_NAME=$REPO_NAME" >> $GITHUB_ENV
-        ENTRYPOINT_NAME=$(basename $URL)
-        ENTRYPOINT_PATH=$(find ./$BUILDFOLDER -name $ENTRYPOINT_NAME | sed "s|^./$BUILDFOLDER/||")
-        UPLOAD_URL="$MINIO_URL/flotiq-plugins-dev/$REPO_NAME/$GITHUB_HEAD_REF/$ENTRYPOINT_PATH"
-        echo $UPLOAD_URL
-        tmp=$(mktemp)
-        jq --arg upload_url "$UPLOAD_URL" '.url = $upload_url' $MANIFEST > "$tmp" && mv "$tmp" $MANIFEST
-      env:
-        MINIO_URL: ${{ secrets.MINIO_ENDPOINT }}
-    - name: Minio Deploy
-      # lovellfelix/minio-deploy-action downloaded mc from dl.min.io, which now answers 410 Gone;
-      # the runner's AWS CLI uploads to the same bucket and path instead.
-      run: |
-        aws configure set default.s3.addressing_style path
-        aws s3 cp dist "s3://flotiq-plugins-dev/$REPO_NAME/$GITHUB_HEAD_REF/" --recursive --endpoint-url "$MINIO_ENDPOINT"
-      env:
-        MINIO_ENDPOINT: ${{ secrets.MINIO_ENDPOINT }}
-        AWS_ACCESS_KEY_ID: ${{ secrets.MINIO_ACCESS_KEY }}
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.MINIO_SECRET_KEY }}
-        AWS_DEFAULT_REGION: us-east-1
-        AWS_REQUEST_CHECKSUM_CALCULATION: when_required
-        AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
     - name: Create artifact 
       uses: actions/upload-artifact@v4
       with:
