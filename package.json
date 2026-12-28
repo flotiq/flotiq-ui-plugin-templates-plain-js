@@ -1,6 +1,6 @@
 {
   "name": "flotiq.plain-js-template",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "license": "MIT",
   "author": "Flotiq team <helo@flotiq.com> (https://flotiq.com/)",
   "description": "A plain js example of Flotiq plugin. This plugin changes the rendering of some data in the grid. It renders colorful text properties, bold numbers, and relations as text.",
@@ -17,12 +17,12 @@
     "esbuild-plugin-inline-import": "^1.1.0",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^9.1.2",
-    "postcss": "^8.5.31",
+    "postcss": "^8.5.34",
     "postcss-url": "^10.1.4"
   },
   "dependencies": {
-    "chalk": "^5.6.2",
+    "chalk": "^6.0.1",
     "esbuild-plugin-copy": "^2.1.1",
-    "prettier": "^3.9.10"
+    "prettier": "^3.10.1"
   }
 }
